@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}{{ error_title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .error-container {
+        max-width: 600px;
+        width: 100%;
+        text-align: center;
+    }
+    
+    .error-icon {
+        font-size: 8rem;
+        margin-bottom: var(--spacing-6);
+        animation: fadeIn 0.5s ease-out;
+    }
+    
+    .error-title {
+        color: white;
+        font-size: var(--font-size-3xl);
+        margin-bottom: var(--spacing-4);
+    }
+    
+    .error-message {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: var(--font-size-lg);
+        line-height: 1.6;
+        margin-bottom: var(--spacing-8);
+    }
+    
+    .error-actions {
+        display: flex;
+        gap: var(--spacing-4);
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="error-container animate-slideUp">
+    <div class="error-icon">{{ error_icon }}</div>
+    <h1 class="error-title">{{ error_title }}</h1>
+    <p class="error-message">{{ error_message }}</p>
+    
+    <div class="error-actions">
+        <a href="/" class="btn btn-primary btn-lg">
+            <span>←</span>
+            Back to Home
+        </a>
+        <a href="/health" class="btn btn-secondary btn-lg">
+            Check API Status
+        </a>
+    </div>
+</div>
+{% endblock %}

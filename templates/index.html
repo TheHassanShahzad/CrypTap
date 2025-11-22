@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        text-align: center;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .hero-title {
+        color: white;
+        font-size: clamp(2rem, 5vw, 3.5rem);
+        margin-bottom: var(--spacing-6);
+        line-height: 1.1;
+    }
+    
+    .hero-subtitle {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: var(--font-size-xl);
+        margin-bottom: var(--spacing-8);
+        line-height: 1.6;
+    }
+    
+    .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: var(--spacing-6);
+        margin-top: var(--spacing-12);
+    }
+    
+    .feature-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        padding: var(--spacing-6);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-lg);
+        transition: transform var(--transition-base);
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-2xl);
+    }
+    
+    .feature-icon {
+        font-size: 3rem;
+        margin-bottom: var(--spacing-4);
+    }
+    
+    .feature-title {
+        font-size: var(--font-size-xl);
+        font-weight: 700;
+        color: var(--color-gray-900);
+        margin-bottom: var(--spacing-2);
+    }
+    
+    .feature-description {
+        color: var(--color-gray-600);
+        font-size: var(--font-size-base);
+        line-height: 1.6;
+    }
+    
+    .cta-buttons {
+        display: flex;
+        gap: var(--spacing-4);
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: var(--spacing-4);
+        margin-top: var(--spacing-10);
+        padding: var(--spacing-6);
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: var(--radius-xl);
+    }
+    
+    .stat {
+        text-align: center;
+        color: white;
+    }
+    
+    .stat-value {
+        font-size: var(--font-size-3xl);
+        font-weight: 800;
+        margin-bottom: var(--spacing-2);
+    }
+    
+    .stat-label {
+        font-size: var(--font-size-sm);
+        opacity: 0.9;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="hero animate-fadeIn">
+        <h1 class="hero-title">
+            ⚡ Lightning-Fast Crypto Payments
+        </h1>
+        <p class="hero-subtitle">
+            Accept cryptocurrency payments with confidence. Secure, transparent, and instant on-chain transactions.
+        </p>
+        
+        <div class="cta-buttons">
+ 
+            <a href="/health" class="btn btn-secondary btn-lg">
+                API Status
+                <span>📊</span>
+            </a>
+        </div>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value">15m</div>
+                <div class="stat-label">Payment Expiry</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">99.5%</div>
+                <div class="stat-label">Merchant Share</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">10s</div>
+                <div class="stat-label">Confirmation Time</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">24/7</div>
+                <div class="stat-label">Monitoring</div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="features" class="features">
+        <div class="feature-card animate-slideUp" style="animation-delay: 0.1s;">
+            <div class="feature-icon">🔐</div>
+            <h3 class="feature-title">Secure</h3>
+            <p class="feature-description">
+                End-to-end encryption with HMAC signatures and blockchain verification.
+            </p>
+        </div>
+        
+        <div class="feature-card animate-slideUp" style="animation-delay: 0.2s;">
+            <div class="feature-icon">⚡</div>
+            <h3 class="feature-title">Fast</h3>
+            <p class="feature-description">
+                Instant payment detection with automatic webhook notifications.
+            </p>
+        </div>
+        
+        <div class="feature-card animate-slideUp" style="animation-delay: 0.3s;">
+            <div class="feature-icon">🌐</div>
+            <h3 class="feature-title">Universal</h3>
+            <p class="feature-description">
+                Works with MetaMask, WalletConnect, Coinbase Wallet, and more.
+            </p>
+        </div>
+        
+        <div class="feature-card animate-slideUp" style="animation-delay: 0.4s;">
+            <div class="feature-icon">📱</div>
+            <h3 class="feature-title">Mobile Ready</h3>
+            <p class="feature-description">
+                QR codes and NFC support for seamless mobile payments.
+            </p>
+        </div>
+        
+        <div class="feature-card animate-slideUp" style="animation-delay: 0.5s;">
+            <div class="feature-icon">🎣</div>
+            <h3 class="feature-title">Webhooks</h3>
+            <p class="feature-description">
+                Real-time notifications when payments are confirmed on-chain.
+            </p>
+        </div>
+        
+        <div class="feature-card animate-slideUp" style="animation-delay: 0.6s;">
+            <div class="feature-icon">⏱️</div>
+            <h3 class="feature-title">Time-Limited</h3>
+            <p class="feature-description">
+                Payment links expire after 15 minutes for enhanced security.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

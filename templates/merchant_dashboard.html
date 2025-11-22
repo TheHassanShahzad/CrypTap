@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merchant Dashboard | CrypTap</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --color-primary: #6366f1;
+            --color-primary-dark: #4f46e5;
+            --color-secondary: #8b5cf6;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-danger: #ef4444;
+            --color-info: #3b82f6;
+
+            --color-gray-50: #f9fafb;
+            --color-gray-100: #f3f4f6;
+            --color-gray-200: #e5e7eb;
+            --color-gray-300: #d1d5db;
+            --color-gray-400: #9ca3af;
+            --color-gray-500: #6b7280;
+            --color-gray-600: #4b5563;
+            --color-gray-700: #374151;
+            --color-gray-800: #1f2937;
+            --color-gray-900: #111827;
+
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: white;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .header-title {
+            color: white;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--shadow-xl);
+            padding: 2rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--color-gray-900);
+        }
+
+        .card-subtitle {
+            font-size: 0.875rem;
+            color: var(--color-gray-500);
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--color-gray-700);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            border: 2px solid var(--color-gray-200);
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-family: var(--font-family);
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--color-gray-400);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.875rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--font-family);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            width: 100%;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--color-gray-100);
+            color: var(--color-gray-700);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--color-gray-200);
+        }
+
+        .token-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--color-gray-100);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--color-gray-700);
+        }
+
+        .result-section {
+            display: none;
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: var(--color-gray-50);
+            border-radius: 12px;
+            border: 2px solid var(--color-success);
+        }
+
+        .result-section.show {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--color-success);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .result-item {
+            margin-bottom: 1rem;
+        }
+
+        .result-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--color-gray-500);
+            margin-bottom: 0.25rem;
+        }
+
+        .result-value {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 0.875rem;
+            padding: 0.75rem;
+            background: white;
+            border: 1px solid var(--color-gray-200);
+            border-radius: 6px;
+            word-break: break-all;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .copy-btn {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--color-primary-dark);
+        }
+
+        .intents-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .intents-table th {
+            text-align: left;
+            padding: 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--color-gray-500);
+            border-bottom: 2px solid var(--color-gray-200);
+        }
+
+        .intents-table td {
+            padding: 1rem 0.75rem;
+            border-bottom: 1px solid var(--color-gray-100);
+            font-size: 0.875rem;
+        }
+
+        .intents-table tr:hover {
+            background: var(--color-gray-50);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-expired {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--color-gray-400);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--color-gray-900);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow-xl);
+            transform: translateY(100px);
+            transition: transform 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+        }
+
+        .network-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .intents-table {
+                font-size: 0.75rem;
+            }
+
+            .intents-table th,
+            .intents-table td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">💳</div>
+                <div>
+                    <div class="logo-text">CrypTap</div>
+                    <div class="header-title">Merchant Dashboard</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Create Payment Intent Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Create Payment Intent</h2>
+                </div>
+
+                <p class="card-subtitle">
+                    Select a network and token to generate a payment link for your customer.
+                </p>
+
+                <form id="create-intent-form">
+                    <!-- API Key -->
+                    <div class="form-group">
+                        <label class="form-label" for="api-key">API Key</label>
+                        <input
+                            type="password"
+                            class="form-input"
+                            id="api-key"
+                            value="your_api_key_here"
+                            placeholder="Enter your API key"
+                            required
+                        >
+                        <small style="color: #6b7280; font-size: 0.75rem; margin-top: 0.25rem; display: block;">
+                            From your .env file (API_KEY)
+                        </small>
+                    </div>
+
+                    <!-- Network Selection -->
+                    <div class="form-group">
+                        <label class="form-label" for="network">Network</label>
+                        <select class="form-select" id="network" required>
+                            <option value="">Loading networks...</option>
+                        </select>
+                    </div>
+
+                    <!-- Token Selection -->
+                    <div class="form-group">
+                        <label class="form-label" for="token">Token / Currency</label>
+                        <select class="form-select" id="token" required disabled>
+                            <option value="">Select a network first</option>
+                        </select>
+                    </div>
+
+                    <!-- Amount -->
+                    <div class="form-group">
+                        <label class="form-label" for="amount">Amount</label>
+                        <input
+                            type="number"
+                            class="form-input"
+                            id="amount"
+                            placeholder="0.00"
+                            step="0.000001"
+                            min="0"
+                            required
+                        >
+                    </div>
+
+                    <!-- Optional Metadata -->
+                    <div class="form-group">
+                        <label class="form-label" for="order-id">Order ID (Optional)</label>
+                        <input
+                            type="text"
+                            class="form-input"
+                            id="order-id"
+                            placeholder="ORDER-123"
+                        >
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="create-btn">
+                        <span id="btn-text">Create Payment Link</span>
+                    </button>
+                </form>
+
+                <!-- Result Section -->
+                <div class="result-section" id="result-section">
+                    <div class="result-title">
+                        <span>✅</span>
+                        <span>Payment Intent Created!</span>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-label">Payment URL</div>
+                        <div class="result-value">
+                            <span id="payment-url">-</span>
+                            <button class="copy-btn" onclick="copyToClipboard('payment-url')">Copy</button>
+                        </div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-label">Contract Address</div>
+                        <div class="result-value">
+                            <span id="contract-address">-</span>
+                            <button class="copy-btn" onclick="copyToClipboard('contract-address')">Copy</button>
+                        </div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-label">Intent ID</div>
+                        <div class="result-value">
+                            <span id="intent-id">-</span>
+                            <button class="copy-btn" onclick="copyToClipboard('intent-id')">Copy</button>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-secondary" onclick="window.open(document.getElementById('payment-url').textContent, '_blank')" style="width: 100%; margin-top: 1rem;">
+                        Open Payment Page →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recent Intents Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Recent Payment Intents</h2>
+                    <button class="btn btn-secondary" onclick="loadIntents()">
+                        🔄 Refresh
+                    </button>
+                </div>
+
+                <div id="intents-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>Loading payment intents...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let networks = [];
+        let selectedNetwork = null;
+
+        // Load networks on page load
+        async function loadNetworks() {
+            try {
+                const response = await fetch('/networks');
+                const data = await response.json();
+                networks = data.networks;
+
+                const networkSelect = document.getElementById('network');
+                networkSelect.innerHTML = '<option value="">Select a network</option>';
+
+                networks.forEach(network => {
+                    const option = document.createElement('option');
+                    option.value = network.id;
+                    option.textContent = `${network.name} (${network.currency})`;
+                    if (network.is_testnet) {
+                        option.textContent += ' - Testnet';
+                    }
+                    networkSelect.appendChild(option);
+                });
+
+            } catch (error) {
+                console.error('Error loading networks:', error);
+                showToast('Failed to load networks', 'error');
+            }
+        }
+
+        // Load tokens when network is selected
+        async function loadTokens(networkId) {
+            const tokenSelect = document.getElementById('token');
+            tokenSelect.disabled = true;
+            tokenSelect.innerHTML = '<option value="">Loading tokens...</option>';
+
+            try {
+                const response = await fetch(`/networks/${networkId}/tokens`);
+                const data = await response.json();
+
+                tokenSelect.innerHTML = '<option value="">Select a token</option>';
+
+                data.tokens.forEach(token => {
+                    const option = document.createElement('option');
+                    option.value = token.address;
+                    option.textContent = `${token.symbol} - ${token.name}`;
+                    option.dataset.symbol = token.symbol;
+                    option.dataset.isNative = token.is_native;
+                    tokenSelect.appendChild(option);
+                });
+
+                tokenSelect.disabled = false;
+
+            } catch (error) {
+                console.error('Error loading tokens:', error);
+                showToast('Failed to load tokens', 'error');
+                tokenSelect.innerHTML = '<option value="">Error loading tokens</option>';
+            }
+        }
+
+        // Network selection change
+        document.getElementById('network').addEventListener('change', function(e) {
+            selectedNetwork = e.target.value;
+            if (selectedNetwork) {
+                loadTokens(selectedNetwork);
+            } else {
+                document.getElementById('token').disabled = true;
+                document.getElementById('token').innerHTML = '<option value="">Select a network first</option>';
+            }
+        });
+
+        // Form submission
+        document.getElementById('create-intent-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const apiKey = document.getElementById('api-key').value;
+            const network = document.getElementById('network').value;
+            const tokenAddress = document.getElementById('token').value;
+            const tokenSelect = document.getElementById('token');
+            const selectedOption = tokenSelect.options[tokenSelect.selectedIndex];
+            const isNative = selectedOption.dataset.isNative === 'true';
+            const amount = parseFloat(document.getElementById('amount').value);
+            const orderId = document.getElementById('order-id').value;
+
+            if (!apiKey || !network || !tokenAddress || !amount) {
+                showToast('Please fill in all required fields', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('create-btn');
+            const btnText = document.getElementById('btn-text');
+            btn.disabled = true;
+            btnText.innerHTML = '<div class="spinner"></div> Creating...';
+
+            try {
+                const payload = {
+                    amount: amount,
+                    network: network,
+                    metadata: {}
+                };
+
+                // Add token address only if it's not native currency
+                if (!isNative) {
+                    payload.token_address = tokenAddress;
+                }
+
+                // Add order ID if provided
+                if (orderId) {
+                    payload.metadata.order_id = orderId;
+                }
+
+                const response = await fetch('/intents', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + apiKey
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to create payment intent');
+                }
+
+                const data = await response.json();
+
+                // Show result
+                document.getElementById('payment-url').textContent = data.payment_url;
+                document.getElementById('contract-address').textContent = data.contract_address;
+                document.getElementById('intent-id').textContent = data.intent_id;
+                document.getElementById('result-section').classList.add('show');
+
+                showToast('Payment intent created successfully!', 'success');
+
+                // Reload intents list
+                loadIntents();
+
+                // Reset form
+                document.getElementById('create-intent-form').reset();
+                document.getElementById('token').disabled = true;
+                document.getElementById('token').innerHTML = '<option value="">Select a network first</option>';
+
+            } catch (error) {
+                console.error('Error creating intent:', error);
+                showToast(error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = 'Create Payment Link';
+            }
+        });
+
+        // Load recent intents
+        async function loadIntents() {
+            const container = document.getElementById('intents-container');
+            container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⏳</div><p>Loading...</p></div>';
+
+            try {
+                const response = await fetch('/merchant/intents');
+                const data = await response.json();
+
+                if (data.intents.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><p>No payment intents yet</p></div>';
+                    return;
+                }
+
+                let html = '<table class="intents-table"><thead><tr>';
+                html += '<th>Amount</th>';
+                html += '<th>Network</th>';
+                html += '<th>Status</th>';
+                html += '<th>Created</th>';
+                html += '</tr></thead><tbody>';
+
+                data.intents.forEach(intent => {
+                    const date = new Date(intent.created_at * 1000);
+                    const dateStr = date.toLocaleString();
+
+                    html += '<tr>';
+                    html += `<td><strong>${intent.amount} ${intent.currency}</strong></td>`;
+                    html += `<td><span class="token-badge">${intent.network}</span></td>`;
+                    html += `<td><span class="status-badge status-${intent.status}">${intent.status}</span></td>`;
+                    html += `<td>${dateStr}</td>`;
+                    html += '</tr>';
+                });
+
+                html += '</tbody></table>';
+                container.innerHTML = html;
+
+            } catch (error) {
+                console.error('Error loading intents:', error);
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">❌</div><p>Failed to load intents</p></div>';
+            }
+        }
+
+        // Copy to clipboard
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Copied to clipboard!', 'success');
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                showToast('Failed to copy', 'error');
+            });
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize
+        loadNetworks();
+        loadIntents();
+
+        // Auto-refresh intents every 30 seconds
+        setInterval(loadIntents, 30000);
+    </script>
+</body>
+</html>

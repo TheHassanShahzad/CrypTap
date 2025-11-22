@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Expired{% endblock %}
+
+{% block extra_css %}
+<style>
+    .expired-container {
+        max-width: 600px;
+        width: 100%;
+        text-align: center;
+    }
+    
+    .expired-card {
+        animation: slideUp 0.5s ease-out;
+    }
+    
+    .expired-icon {
+        font-size: 8rem;
+        margin-bottom: var(--spacing-6);
+    }
+    
+    .expired-title {
+        color: var(--color-gray-900);
+        font-size: var(--font-size-3xl);
+        margin-bottom: var(--spacing-4);
+    }
+    
+    .expired-message {
+        color: var(--color-gray-600);
+        font-size: var(--font-size-lg);
+        line-height: 1.6;
+        margin-bottom: var(--spacing-6);
+    }
+    
+    .expired-details {
+        background: var(--color-gray-50);
+        padding: var(--spacing-5);
+        border-radius: var(--radius-lg);
+        margin-bottom: var(--spacing-8);
+    }
+    
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: var(--spacing-2) 0;
+        font-size: var(--font-size-sm);
+    }
+    
+    .detail-label {
+        color: var(--color-gray-500);
+    }
+    
+    .detail-value {
+        color: var(--color-gray-900);
+        font-weight: 600;
+        font-family: 'SF Mono', Monaco, monospace;
+    }
+    
+    .expired-actions {
+        display: flex;
+        gap: var(--spacing-4);
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="expired-container">
+    <div class="card expired-card">
+        <div class="card-body">
+            <div class="expired-icon">⏱️</div>
+            <h1 class="expired-title">Payment Link Expired</h1>
+            <p class="expired-message">
+                This payment link has expired. Payment links are only valid for 15 minutes for security purposes.
+            </p>
+            
+            <div class="expired-details">
+                <div class="detail-row">
+                    <span class="detail-label">Intent ID</span>
+                    <span class="detail-value">{{ intent.intent_id[:16] }}...</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Amount</span>
+                    <span class="detail-value">{{ intent.amount }} ETH</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Created</span>
+                    <span class="detail-value">
+                        {% set created_time = intent.created_at|int %}
+                        {{ created_time | timestamp_to_datetime }}
+                    </span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Expired</span>
+                    <span class="detail-value">
+                        {% set expired_time = intent.expires_at|int %}
+                        {{ expired_time | timestamp_to_datetime }}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="expired-actions">
+                <a href="/" class="btn btn-primary btn-lg">
+                    Request New Payment
+                </a>
+                <a href="mailto:support@example.com" class="btn btn-secondary btn-lg">
+                    Contact Support
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

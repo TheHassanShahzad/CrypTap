@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>POS Terminal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-900);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--gray-200);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .brand-text {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--gray-900);
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--gray-100);
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Main Container */
+        .container {
+            padding: 1.25rem;
+            max-width: 600px;
+            margin: 0 auto;
+            padding-bottom: 100px;
+        }
+
+        /* Amount Display */
+        .amount-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem 1.5rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            text-align: center;
+        }
+
+        .amount-label {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.75rem;
+        }
+
+        .amount-value {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--gray-900);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .amount-currency {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Selection Cards */
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .expand-btn {
+            background: var(--gray-100);
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--gray-700);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .expand-btn:active {
+            background: var(--gray-200);
+        }
+
+        /* Network Grid */
+        .network-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .network-card {
+            background: var(--gray-50);
+            border: 2px solid var(--gray-200);
+            border-radius: 16px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .network-card:active {
+            transform: scale(0.97);
+        }
+
+        .network-card.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .network-icon {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .network-name {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 0.25rem;
+        }
+
+        .network-card.active .network-name,
+        .network-card.active .network-symbol {
+            color: white;
+        }
+
+        .network-symbol {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        /* Token Grid */
+        .token-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+
+        .token-card {
+            background: var(--gray-50);
+            border: 2px solid var(--gray-200);
+            border-radius: 16px;
+            padding: 1rem 0.75rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .token-card:active {
+            transform: scale(0.97);
+        }
+
+        .token-card.active {
+            background: var(--success);
+            border-color: var(--success);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .token-symbol {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .token-card.active .token-symbol {
+            color: white;
+        }
+
+        /* Number Pad */
+        .number-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .num-btn {
+            background: white;
+            border: 2px solid var(--gray-200);
+            border-radius: 16px;
+            padding: 1.5rem;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            cursor: pointer;
+            transition: all 0.15s;
+            min-height: 72px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .num-btn:active {
+            transform: scale(0.95);
+            background: var(--gray-50);
+        }
+
+        .num-btn.zero {
+            grid-column: span 2;
+        }
+
+        .num-btn.backspace {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .num-btn.backspace:active {
+            background: #dc2626;
+        }
+
+        /* Summary */
+        .summary-card {
+            background: var(--gray-50);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+            margin-top: 0.5rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--gray-300);
+        }
+
+        .summary-label {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            font-weight: 600;
+        }
+
+        .summary-value {
+            font-size: 0.875rem;
+            color: var(--gray-900);
+            font-weight: 700;
+        }
+
+        .summary-row:last-child .summary-value {
+            font-size: 1.125rem;
+            color: var(--primary);
+        }
+
+        /* Transaction History */
+        .transaction-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .transaction-item {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 16px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .transaction-item:active {
+            transform: scale(0.98);
+            background: var(--gray-100);
+        }
+
+        .transaction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .transaction-amount {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .transaction-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.625rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-expired {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .transaction-meta {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-400);
+        }
+
+        /* Fixed Bottom Actions */
+        .bottom-actions {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid var(--gray-200);
+            padding: 1rem 1.25rem;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 50;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 0.75rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .btn {
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-reset {
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border: 2px solid var(--gray-300);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1.25rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem 1.5rem;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-icon {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 1rem;
+        }
+
+        .modal-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--gray-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-subtitle {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+        }
+
+        .modal-body {
+            background: var(--gray-50);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .modal-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .modal-row:last-child {
+            border-bottom: none;
+        }
+
+        .modal-label {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            font-weight: 600;
+        }
+
+        .modal-value {
+            font-size: 0.875rem;
+            color: var(--gray-900);
+            font-weight: 700;
+        }
+
+        .modal-total {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .modal-total .modal-label,
+        .modal-total .modal-value {
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .modal-btn {
+            padding: 1rem;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-height: 56px;
+        }
+
+        .modal-btn:active {
+            transform: scale(0.97);
+        }
+
+        .modal-btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        .modal-btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Tablet & Desktop */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 800px;
+                padding-bottom: 2rem;
+            }
+
+            .amount-value {
+                font-size: 4.5rem;
+            }
+
+            .network-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .token-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .number-pad {
+                max-width: 400px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .bottom-actions {
+                position: static;
+                background: transparent;
+                border: none;
+                box-shadow: none;
+                padding: 0;
+            }
+
+            .action-grid {
+                margin-bottom: 1.25rem;
+            }
+
+            .modal-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                max-width: 1000px;
+            }
+
+            .network-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .token-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="brand">
+                <div class="brand-icon">💳</div>
+                <div class="brand-text">POS</div>
+            </div>
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>Ready</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Amount Display -->
+        <div class="amount-section">
+            <div class="amount-label">Amount</div>
+            <div class="amount-value" id="amountValue">0</div>
+            <div class="amount-currency" id="amountCurrency">Select Currency</div>
+        </div>
+
+        <!-- Number Pad -->
+        <div class="number-pad">
+            <button class="num-btn" onclick="appendNumber('1')">1</button>
+            <button class="num-btn" onclick="appendNumber('2')">2</button>
+            <button class="num-btn" onclick="appendNumber('3')">3</button>
+            <button class="num-btn" onclick="appendNumber('4')">4</button>
+            <button class="num-btn" onclick="appendNumber('5')">5</button>
+            <button class="num-btn" onclick="appendNumber('6')">6</button>
+            <button class="num-btn" onclick="appendNumber('7')">7</button>
+            <button class="num-btn" onclick="appendNumber('8')">8</button>
+            <button class="num-btn" onclick="appendNumber('9')">9</button>
+            <button class="num-btn" onclick="appendNumber('.')">.</button>
+            <button class="num-btn zero" onclick="appendNumber('0')">0</button>
+            <button class="num-btn backspace" onclick="backspace()">⌫</button>
+        </div>
+
+        <!-- Network Selection -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">Network</div>
+            </div>
+            <div class="network-grid" id="networkGrid"></div>
+        </div>
+
+        <!-- Token Selection -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">Currency</div>
+            </div>
+            <div class="token-grid" id="tokenGrid"></div>
+        </div>
+
+        <!-- Summary -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">Summary</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-row">
+                    <span class="summary-label">Network</span>
+                    <span class="summary-value" id="summaryNetwork">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Currency</span>
+                    <span class="summary-value" id="summaryCurrency">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Total</span>
+                    <span class="summary-value" id="summaryAmount">0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">Recent</div>
+                <button class="expand-btn" onclick="loadTransactions()">↻ Refresh</button>
+            </div>
+            <div class="transaction-list" id="transactionList">
+                <div class="empty-state">No transactions yet</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fixed Bottom Actions (Mobile) -->
+    <div class="bottom-actions">
+        <div class="action-grid">
+            <button class="btn btn-reset" onclick="resetForm()">Reset</button>
+            <button class="btn btn-primary" id="createPaymentBtn" onclick="createPayment()">
+                <span>Charge</span>
+                <span id="chargeCurrency"></span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-icon">✓</div>
+                <div class="modal-title">Payment Created!</div>
+                <div class="modal-subtitle">Ready to show customer</div>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-row">
+                    <span class="modal-label">Amount</span>
+                    <span class="modal-value" id="modalAmount">-</span>
+                </div>
+                <div class="modal-row">
+                    <span class="modal-label">Currency</span>
+                    <span class="modal-value" id="modalCurrency">-</span>
+                </div>
+                <div class="modal-row">
+                    <span class="modal-label">Network</span>
+                    <span class="modal-value" id="modalNetwork">-</span>
+                </div>
+                <div class="modal-total">
+                    <span class="modal-label">Total</span>
+                    <span class="modal-value" id="modalTotal">-</span>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-primary" onclick="openPaymentPage()">Open Payment Page</button>
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = '{{ api_key }}';
+        let selectedNetwork = null;
+        let selectedToken = null;
+        let currentAmount = '0';
+        let networks = [];
+        let currentPaymentUrl = '';
+
+        const networkIcons = {
+            'ethereum': '⟠',
+            'polygon': '⬡',
+            'bsc': '◆',
+            'arbitrum': '◢',
+            'optimism': '●',
+            'avalanche': '▲',
+            'sepolia': '⟠',
+            'polygon-amoy': '⬡',
+            'aves': '🔷'
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadNetworks();
+            loadTransactions();
+            setInterval(loadTransactions, 30000);
+        });
+
+        async function loadNetworks() {
+            try {
+                const response = await fetch('/networks');
+                const data = await response.json();
+                networks = data.networks;
+
+                const grid = document.getElementById('networkGrid');
+                grid.innerHTML = networks.map(network => {
+                    const icon = networkIcons[network.id] || '🌐';
+                    return `
+                        <div class="network-card" onclick="selectNetwork('${network.id}')">
+                            <div class="network-icon">${icon}</div>
+                            <div class="network-name">${network.name}</div>
+                            <div class="network-symbol">${network.currency_symbol}</div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Failed to load networks:', error);
+            }
+        }
+
+        async function selectNetwork(networkId) {
+            selectedNetwork = networks.find(n => n.id === networkId);
+            selectedToken = null;
+
+            document.querySelectorAll('.network-card').forEach(card => card.classList.remove('active'));
+            event.target.closest('.network-card').classList.add('active');
+
+            await loadTokens(networkId);
+            updateDisplay();
+        }
+
+        async function loadTokens(networkId) {
+            try {
+                const response = await fetch(`/networks/${networkId}/tokens`);
+                const data = await response.json();
+
+                const grid = document.getElementById('tokenGrid');
+                grid.innerHTML = data.tokens.map(token => `
+                    <div class="token-card" onclick="selectToken('${token.symbol}', ${token.is_native ? 'null' : `'${token.address}'`})">
+                        <div class="token-symbol">${token.symbol}</div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Failed to load tokens:', error);
+            }
+        }
+
+        function selectToken(symbol, address) {
+            selectedToken = { symbol, address };
+
+            document.querySelectorAll('.token-card').forEach(card => card.classList.remove('active'));
+            event.target.closest('.token-card').classList.add('active');
+
+            updateDisplay();
+        }
+
+        function appendNumber(digit) {
+            if (digit === '.' && currentAmount.includes('.')) return;
+            if (currentAmount === '0' && digit !== '.') {
+                currentAmount = digit;
+            } else {
+                currentAmount += digit;
+            }
+            updateDisplay();
+        }
+
+        function backspace() {
+            if (currentAmount.length > 1) {
+                currentAmount = currentAmount.slice(0, -1);
+            } else {
+                currentAmount = '0';
+            }
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            document.getElementById('amountValue').textContent = currentAmount;
+
+            const currency = selectedToken ? selectedToken.symbol : 'Select Currency';
+            document.getElementById('amountCurrency').textContent = currency;
+            document.getElementById('chargeCurrency').textContent = selectedToken ? selectedToken.symbol : '';
+
+            document.getElementById('summaryNetwork').textContent = selectedNetwork ? selectedNetwork.name : '-';
+            document.getElementById('summaryCurrency').textContent = selectedToken ? selectedToken.symbol : '-';
+
+            const amount = parseFloat(currentAmount) || 0;
+            const displayAmount = amount > 0 ? `${amount} ${selectedToken ? selectedToken.symbol : ''}` : '0.00';
+            document.getElementById('summaryAmount').textContent = displayAmount;
+        }
+
+        function resetForm() {
+            selectedNetwork = null;
+            selectedToken = null;
+            currentAmount = '0';
+
+            document.querySelectorAll('.network-card, .token-card').forEach(card => card.classList.remove('active'));
+            updateDisplay();
+        }
+
+        async function createPayment() {
+            const amount = parseFloat(currentAmount);
+
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+
+            if (!selectedNetwork) {
+                alert('Please select a network');
+                return;
+            }
+
+            if (!selectedToken) {
+                alert('Please select a currency');
+                return;
+            }
+
+            const btn = document.getElementById('createPaymentBtn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> <span>Creating...</span>';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/intents', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        amount: amount,
+                        network: selectedNetwork.id,
+                        token_address: selectedToken.address
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to create payment');
+                }
+
+                const data = await response.json();
+                showSuccessModal(data);
+                loadTransactions();
+                resetForm();
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to create payment: ' + error.message);
+            } finally {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }
+        }
+
+        function showSuccessModal(payment) {
+            if (!payment) {
+                console.error('No payment data received');
+                return;
+            }
+
+            currentPaymentUrl = payment.payment_url || '';
+
+            // Safely update modal fields
+            const modalAmount = document.getElementById('modalAmount');
+            const modalCurrency = document.getElementById('modalCurrency');
+            const modalNetwork = document.getElementById('modalNetwork');
+            const modalTotal = document.getElementById('modalTotal');
+
+            if (modalAmount) modalAmount.textContent = `${payment.amount || '0'} ${payment.currency || ''}`;
+            if (modalCurrency) modalCurrency.textContent = payment.currency || '-';
+            if (modalNetwork) modalNetwork.textContent = payment.network || '-';
+            if (modalTotal) modalTotal.textContent = `${payment.amount || '0'} ${payment.currency || ''}`;
+
+            const modal = document.getElementById('successModal');
+            if (modal) modal.classList.add('active');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('successModal');
+            if (modal) modal.classList.remove('active');
+        }
+
+        function openPaymentPage() {
+            if (currentPaymentUrl) {
+                window.open(currentPaymentUrl, '_blank');
+                closeModal();
+            } else {
+                alert('Payment URL not available');
+            }
+        }
+
+        async function loadTransactions() {
+            try {
+                const response = await fetch('/merchant/intents');
+                const data = await response.json();
+
+                const container = document.getElementById('transactionList');
+
+                if (data.intents.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No transactions yet</div>';
+                    return;
+                }
+
+                container.innerHTML = data.intents.slice(0, 5).map(intent => {
+                    const date = new Date(intent.created_at * 1000);
+                    const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                    return `
+                        <div class="transaction-item" onclick="window.open('/p/${intent.intent_id}', '_blank')">
+                            <div class="transaction-header">
+                                <div class="transaction-amount">${intent.amount} ${intent.currency}</div>
+                                <span class="transaction-status status-${intent.status}">${intent.status}</span>
+                            </div>
+                            <div class="transaction-meta">
+                                <span>${intent.network}</span>
+                                <span>${timeStr}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Failed to load transactions:', error);
+            }
+        }
+
+        document.getElementById('successModal').addEventListener('click', (e) => {
+            if (e.target.id === 'successModal') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

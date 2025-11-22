@@ -1,0 +1,1114 @@
+{% extends "base.html" %}
+
+{% block title %}Payment - {{ intent.amount }} {{ intent.currency }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-container {
+        max-width: 600px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .payment-card {
+        animation: slideUp 0.5s ease-out;
+    }
+
+    /* Network Badge */
+    .network-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-2);
+        background: var(--color-gray-100);
+        padding: var(--spacing-2) var(--spacing-4);
+        border-radius: var(--radius-md);
+        font-size: var(--font-size-xs);
+        font-weight: 600;
+        color: var(--color-gray-600);
+        margin-bottom: var(--spacing-4);
+    }
+
+    .network-indicator {
+        width: 8px;
+        height: 8px;
+        background: var(--color-success);
+        border-radius: 50%;
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    /* Status Badge */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-2);
+        padding: var(--spacing-3) var(--spacing-5);
+        border-radius: var(--radius-full);
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        margin-bottom: var(--spacing-6);
+        transition: all var(--transition-base);
+    }
+
+    .status-pending {
+        background: var(--color-warning-light);
+        color: #92400e;
+    }
+
+    .status-paid {
+        background: var(--color-success-light);
+        color: #065f46;
+    }
+
+    .status-expiring {
+        background: var(--color-danger-light);
+        color: #991b1b;
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+        50% {
+            opacity: 0.8;
+            transform: scale(1.02);
+        }
+    }
+
+    /* Amount Display */
+    .amount-display {
+        text-align: center;
+        margin: var(--spacing-8) 0;
+    }
+
+    .amount-label {
+        font-size: var(--font-size-sm);
+        color: var(--color-gray-500);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: var(--spacing-2);
+    }
+
+    .amount-value {
+        font-size: clamp(2.5rem, 8vw, 4rem);
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1;
+    }
+
+    /* Info Section */
+    .info-section {
+        background: var(--color-gray-50);
+        border: 2px solid var(--color-gray-200);
+        border-radius: var(--radius-lg);
+        padding: var(--spacing-5);
+        margin-bottom: var(--spacing-4);
+        transition: all var(--transition-base);
+    }
+
+    .info-section:hover {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    .info-label {
+        font-size: var(--font-size-xs);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--color-gray-500);
+        margin-bottom: var(--spacing-2);
+    }
+
+    .info-value {
+        font-family: 'SF Mono', Monaco, 'Courier New', monospace;
+        font-size: var(--font-size-sm);
+        color: var(--color-gray-900);
+        word-break: break-all;
+        background: white;
+        padding: var(--spacing-3);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-gray-200);
+    }
+
+    /* Wallet Buttons */
+    .wallet-buttons {
+        display: grid;
+        gap: var(--spacing-3);
+        margin-top: var(--spacing-6);
+    }
+
+    .wallet-btn {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-4);
+        padding: var(--spacing-5);
+        background: white;
+        border: 2px solid var(--color-gray-200);
+        border-radius: var(--radius-lg);
+        cursor: pointer;
+        transition: all var(--transition-base);
+        font-size: var(--font-size-base);
+        font-weight: 600;
+        color: var(--color-gray-900);
+    }
+
+    .wallet-btn:hover:not(:disabled) {
+        border-color: var(--color-primary);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .wallet-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+
+    .wallet-btn-primary {
+        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+        border: none;
+        color: white;
+    }
+
+    .wallet-btn-primary:hover:not(:disabled) {
+        box-shadow: var(--shadow-xl);
+        transform: translateY(-3px);
+    }
+
+    .wallet-icon {
+        width: 48px;
+        height: 48px;
+        background: var(--color-gray-100);
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--font-size-2xl);
+        flex-shrink: 0;
+    }
+
+    .wallet-btn-primary .wallet-icon {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* QR Code Section */
+    .qr-section {
+        text-align: center;
+        padding: 2rem;
+        background: white;
+        border-radius: var(--radius-lg);
+        margin-top: 1rem;
+        display: none;
+    }
+
+    .qr-section.show {
+        display: block;
+        animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .qr-code {
+        display: inline-block;
+        padding: 1rem;
+        background: white;
+        border: 3px solid var(--color-gray-900);
+        border-radius: var(--radius-lg);
+        margin: 1rem 0;
+    }
+
+    .qr-close {
+        margin-top: 1rem;
+        padding: 0.5rem 1rem;
+        background: var(--color-gray-200);
+        border: none;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .qr-close:hover {
+        background: var(--color-gray-300);
+    }
+
+    /* Status indicator */
+    .status-indicator {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 0.5rem;
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    .status-indicator.checking {
+        background: var(--color-warning);
+    }
+
+    .status-indicator.paid {
+        background: var(--color-success);
+        animation: none;
+    }
+
+    /* Refresh button */
+    .refresh-btn {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.5rem 1rem;
+        background: white;
+        border: 2px solid var(--color-gray-200);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .refresh-btn:hover {
+        border-color: var(--color-primary);
+        transform: translateY(-2px);
+    }
+
+    .refresh-btn.checking {
+        pointer-events: none;
+        opacity: 0.6;
+    }
+
+    .rotate {
+        animation: rotate 1s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    /* Timer */
+    .timer-section {
+        text-align: center;
+        margin-top: var(--spacing-8);
+        padding-top: var(--spacing-8);
+        border-top: 2px solid var(--color-gray-200);
+    }
+
+    .timer-label {
+        font-size: var(--font-size-sm);
+        color: var(--color-gray-500);
+        margin-bottom: var(--spacing-3);
+        font-weight: 500;
+    }
+
+    .countdown {
+        font-size: clamp(2rem, 6vw, 3rem);
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+    }
+
+    .countdown.warning {
+        background: linear-gradient(135deg, var(--color-danger) 0%, var(--color-warning) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    /* Success State */
+    .success-container {
+        text-align: center;
+    }
+
+    .success-icon {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, var(--color-success) 0%, #059669 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto var(--spacing-6);
+        font-size: 4rem;
+        box-shadow: 0 10px 40px rgba(16, 185, 129, 0.3);
+        animation: scaleIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    @keyframes scaleIn {
+        from {
+            transform: scale(0);
+            opacity: 0;
+        }
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .success-title {
+        color: var(--color-gray-900);
+        margin-bottom: var(--spacing-4);
+    }
+
+    .success-message {
+        color: var(--color-gray-600);
+        font-size: var(--font-size-lg);
+        line-height: 1.6;
+    }
+
+    /* Copy Feedback */
+    .copy-feedback {
+        position: fixed;
+        bottom: var(--spacing-6);
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background: var(--color-gray-900);
+        color: white;
+        padding: var(--spacing-4) var(--spacing-6);
+        border-radius: var(--radius-lg);
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        box-shadow: var(--shadow-2xl);
+        transition: transform var(--transition-slow);
+        z-index: 100;
+    }
+
+    .copy-feedback.show {
+        transform: translateX(-50%) translateY(0);
+    }
+
+    .token-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-2);
+        background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+        color: white;
+        padding: var(--spacing-2) var(--spacing-4);
+        border-radius: var(--radius-md);
+        font-size: var(--font-size-xs);
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payment-container">
+    <div class="card payment-card" style="position: relative;">
+        <!-- Refresh Button -->
+        {% if not (status and status.is_paid) %}
+        <button class="refresh-btn" onclick="checkPaymentStatus()" id="refresh-btn">
+            <span id="refresh-icon">🔄</span>
+            <span id="refresh-text">Check Status</span>
+        </button>
+        {% endif %}
+
+        <div class="card-body">
+            {% if status and status.is_paid %}
+                <!-- Success State -->
+                <div class="success-container">
+                    <div class="success-icon">✓</div>
+                    <h1 class="success-title">Payment Received!</h1>
+                    <p class="success-message">
+                        Your payment of <strong>{{ intent.amount }} {{ intent.currency }}</strong> has been successfully processed and forwarded to the recipient.
+                    </p>
+                </div>
+            {% else %}
+                <!-- Payment Pending State -->
+                <div style="display: flex; gap: var(--spacing-3); flex-wrap: wrap; margin-bottom: var(--spacing-4);">
+                    <div class="network-badge">
+                        <div class="network-indicator"></div>
+                        <span>{{ intent.network|title }}</span>
+                    </div>
+
+                    {% if intent.is_erc20 %}
+                    <div class="token-badge">
+                        <span>🪙</span>
+                        <span>ERC20 Token</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="status-badge status-pending" id="status-badge">
+                    <span>⏳</span>
+                    <span>Awaiting Payment</span>
+                </div>
+
+                <div class="amount-display">
+                    <div class="amount-label">Invoice Amount</div>
+                    <div class="amount-value">{{ intent.amount }} {{ intent.currency }}</div>
+                </div>
+
+                <!-- Contract Address -->
+                <div class="info-section">
+                    <div class="info-label">Payment Address</div>
+                    <div class="info-value" id="contract-address">{{ intent.contract_address }}</div>
+                </div>
+
+                {% if intent.is_erc20 %}
+                <!-- Token Address -->
+                <div class="info-section">
+                    <div class="info-label">Token Contract Address</div>
+                    <div class="info-value" id="token-address">{{ intent.token_address }}</div>
+                </div>
+
+                <div class="info-section" style="background: #f0fdf4; border-color: #86efac;">
+                    <div style="display: flex; gap: var(--spacing-3);">
+                        <span style="font-size: 1.5rem;">✅</span>
+                        <div>
+                            <div class="info-label" style="color: #166534;">Simple Payment - Just Send Tokens!</div>
+                            <p style="font-size: var(--font-size-sm); color: #166534; margin: 0; line-height: 1.6;">
+                                <strong>V3.0 Simplified Flow:</strong> Simply send <strong>{{ intent.amount }} {{ intent.currency }}</strong> tokens to the payment address above.
+                                No approve needed! Works with MetaMask, mobile wallets, and CEX withdrawals (Binance, Coinbase, etc.).
+                                <br><br>
+                                The backend automatically distributes funds to the merchant after payment is received.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Payment Buttons -->
+                <div class="wallet-buttons" id="wallet-buttons">
+                    <button class="wallet-btn wallet-btn-primary" onclick="connectWallet()" id="wallet-btn">
+                        <div class="wallet-icon">🦊</div>
+                        <div style="flex: 1; text-align: left;">
+                            <div>Send {{ intent.amount }} {{ intent.currency }}</div>
+                            <div style="font-size: 0.875rem; opacity: 0.9; font-weight: 400;">{% if intent.is_erc20 %}Simple token transfer via MetaMask{% else %}MetaMask Recommended{% endif %}</div>
+                        </div>
+                    </button>
+
+                    <button class="wallet-btn" onclick="copyAddress()">
+                        <div class="wallet-icon">📋</div>
+                        <div style="flex: 1; text-align: left;">
+                            <div>Copy Address</div>
+                            <div style="font-size: 0.875rem; opacity: 0.7; font-weight: 400;">For manual payment</div>
+                        </div>
+                    </button>
+
+                    <button class="wallet-btn" onclick="toggleQRCode()">
+                        <div class="wallet-icon">📱</div>
+                        <div style="flex: 1; text-align: left;">
+                            <div>Show QR Code</div>
+                            <div style="font-size: 0.875rem; opacity: 0.7; font-weight: 400;">Scan with mobile wallet</div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- QR Code Section -->
+                <div class="qr-section" id="qr-section">
+                    <h3 style="margin-bottom: 1rem; color: var(--color-gray-900);">Scan to Pay</h3>
+
+                    <!-- Network Info Badge -->
+                    <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%); color: white; padding: 0.5rem 1rem; border-radius: 9999px; margin-bottom: 1rem; font-weight: 600; font-size: 0.875rem;">
+                        <span>🔗</span>
+                        <span>{{ intent.network|title }} (Chain ID: {{ intent.chain_id }})</span>
+                    </div>
+
+                    <div class="qr-code" id="qr-code-container"></div>
+
+                    {% if intent.is_erc20 %}
+                    <!-- ERC20 Instructions - SIMPLE SEND -->
+                    <div style="background: #f0fdf4; border: 2px solid #86efac; border-radius: 12px; padding: 1rem; margin: 1rem 0; text-align: left;">
+                        <div style="display: flex; align-items: start; gap: 0.75rem;">
+                            <span style="font-size: 1.5rem; flex-shrink: 0;">✅</span>
+                            <div>
+                                <div style="font-weight: 700; color: #166534; margin-bottom: 0.5rem; font-size: 0.875rem;">
+                                    ERC20 Token Payment - Simple Send
+                                </div>
+                                <ol style="margin: 0; padding-left: 1.25rem; color: #166534; font-size: 0.8rem; line-height: 1.6;">
+                                    <li>Switch to <strong>{{ intent.network|title }}</strong> network (Chain ID: {{ intent.chain_id }})</li>
+                                    <li><strong>Send {{ intent.amount }} {{ intent.currency }}</strong> to the contract address</li>
+                                    <li>Backend automatically distributes to merchant</li>
+                                </ol>
+                                <div style="margin-top: 0.5rem; font-size: 0.75rem; color: #14532d; background: #dcfce7; padding: 0.5rem; border-radius: 6px;">
+                                    <strong>💡 Works with CEX withdrawals!</strong><br>
+                                    You can withdraw directly from Binance, Coinbase, etc. to this address.
+                                </div>
+                                <div style="margin-top: 0.5rem; font-size: 0.75rem; color: #166534;">
+                                    Or use the "Pay with {{ intent.currency }}" button for instant MetaMask payment.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <!-- Native Currency Instructions -->
+                    <p style="color: var(--color-gray-600); margin: 1rem 0; font-size: 0.875rem;">
+                        Scan with your mobile wallet to pay <strong>{{ intent.amount }} {{ intent.currency }}</strong>
+                    </p>
+                    <div style="background: #f0fdf4; border: 2px solid #86efac; border-radius: 12px; padding: 0.75rem; margin: 0.5rem 0;">
+                        <div style="font-size: 0.75rem; color: #166534; font-weight: 600;">
+                            ✓ Network: {{ intent.network|title }} (Chain ID: {{ intent.chain_id }})
+                        </div>
+                        <div style="font-size: 0.75rem; color: #166534; font-weight: 600;">
+                            ✓ Amount: {{ intent.amount }} {{ intent.currency }}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div style="font-family: 'Monaco', monospace; font-size: 0.7rem; color: var(--color-gray-500); word-break: break-all; margin: 0.75rem 0; background: var(--color-gray-100); padding: 0.5rem; border-radius: 6px;">
+                        {{ intent.contract_address }}
+                    </div>
+
+                    <button class="qr-close" onclick="toggleQRCode()">Close</button>
+                </div>
+
+                <!-- Timer -->
+                <div class="timer-section">
+                    <div class="timer-label" id="timer-text">Time Remaining</div>
+                    <div class="countdown" id="countdown">
+                        {{ minutes_remaining }}:{{ '%02d' % seconds_remaining }}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Copy Feedback -->
+<div class="copy-feedback" id="copy-feedback">Address copied! ✓</div>
+
+<script>
+    const CONTRACT_ADDRESS = "{{ intent.contract_address }}";
+    const TOKEN_ADDRESS = "{{ intent.token_address or '' }}";
+    const IS_ERC20 = {{ 'true' if intent.is_erc20 else 'false' }};
+    const AMOUNT = "{{ intent.amount }}";
+    const CURRENCY = "{{ intent.currency }}";
+    const CHAIN_ID = {{ intent.chain_id }};
+    const INTENT_ID = "{{ intent.intent_id }}";
+    let timeRemaining = {{ time_remaining }};
+    let countdownInterval;
+
+    // Helper function to encode function call
+    function encodeFunctionCall(functionSignature, params) {
+        // Get function selector (first 4 bytes of keccak256 hash)
+        const functionHash = keccak256(functionSignature);
+        const functionSelector = functionHash.slice(0, 10); // '0x' + 8 hex chars
+
+        // Encode parameters (each uint256 is 32 bytes = 64 hex chars)
+        let encodedParams = '';
+        params.forEach(param => {
+            if (typeof param === 'string' && param.startsWith('0x')) {
+                // Address - pad to 32 bytes
+                encodedParams += param.slice(2).padStart(64, '0');
+            } else {
+                // Number - convert to hex and pad
+                const hexValue = BigInt(param).toString(16);
+                encodedParams += hexValue.padStart(64, '0');
+            }
+        });
+
+        return functionSelector + encodedParams;
+    }
+
+    // Simple keccak256 implementation using Web3's built-in if available
+    function keccak256(text) {
+        // Use a simple hash for function selectors
+        // approve(address,uint256) = 0x095ea7b3
+        // pay(uint256) = 0xb60d4288
+        const signatures = {
+            'approve(address,uint256)': '0x095ea7b3',
+            'pay(uint256)': '0xb60d4288'
+        };
+        return signatures[text] || '0x00000000';
+    }
+
+    // Countdown Timer
+    function updateCountdown() {
+        if (timeRemaining <= 0) {
+            clearInterval(countdownInterval);
+            window.location.reload();
+            return;
+        }
+
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+
+        const countdownEl = document.getElementById('countdown');
+        countdownEl.textContent = minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+
+        // Warning state when less than 1 minute
+        if (timeRemaining < 60) {
+            countdownEl.classList.add('warning');
+            const statusBadge = document.getElementById('status-badge');
+            statusBadge.className = 'status-badge status-expiring';
+            statusBadge.innerHTML = '<span>⚠️</span><span>Expiring Soon!</span>';
+            document.getElementById('timer-text').innerHTML = '⚠️ Expiring Soon';
+        }
+
+        timeRemaining--;
+    }
+
+    // Check payment status without reloading page
+    async function checkPaymentStatus() {
+        const refreshBtn = document.getElementById('refresh-btn');
+        const refreshIcon = document.getElementById('refresh-icon');
+        const refreshText = document.getElementById('refresh-text');
+
+        if (!refreshBtn) return;
+
+        refreshBtn.classList.add('checking');
+        refreshIcon.classList.add('rotate');
+        refreshText.textContent = 'Checking...';
+
+        try {
+            const response = await fetch(`/intents/${INTENT_ID}`);
+            const data = await response.json();
+
+            if (data.invoice_status && data.invoice_status.is_paid) {
+                // Payment received! Reload to show success
+                showToast('Payment received! Refreshing...', 'success');
+                setTimeout(() => window.location.reload(), 1000);
+            } else {
+                // Still pending
+                refreshText.textContent = 'Not paid yet';
+                setTimeout(() => {
+                    refreshText.textContent = 'Check Status';
+                    refreshBtn.classList.remove('checking');
+                    refreshIcon.classList.remove('rotate');
+                }, 2000);
+            }
+        } catch (error) {
+            console.error('Error checking status:', error);
+            refreshText.textContent = 'Check Status';
+            refreshBtn.classList.remove('checking');
+            refreshIcon.classList.remove('rotate');
+        }
+    }
+
+    // QR Code generation using qrcodejs
+    function generateQRCode(text) {
+        const container = document.getElementById('qr-code-container');
+        container.innerHTML = ''; // Clear previous
+
+        // Simple QR code generation using Google Charts API
+        const qrSize = 256;
+        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${qrSize}x${qrSize}&data=${encodeURIComponent(text)}`;
+
+        const img = document.createElement('img');
+        img.src = qrUrl;
+        img.alt = 'QR Code';
+        img.style.width = '256px';
+        img.style.height = '256px';
+        container.appendChild(img);
+    }
+
+    // Toggle QR code display
+    function toggleQRCode() {
+        const qrSection = document.getElementById('qr-section');
+        const isShowing = qrSection.classList.contains('show');
+
+        if (isShowing) {
+            qrSection.classList.remove('show');
+        } else {
+            // Generate payment URI for QR code (EIP-681 standard)
+            let paymentURI;
+            if (IS_ERC20) {
+                // For ERC20: ethereum:TOKEN_ADDRESS@CHAIN_ID/transfer?address=CONTRACT&uint256=AMOUNT
+                // This follows EIP-681 standard for ERC20 transfers
+                // Most wallets will open this and pre-fill the transfer details
+                const decimals = TOKEN_ADDRESS === '0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174' ? 6 : 18; // USDC.e has 6 decimals
+                const amountInUnits = Math.floor(parseFloat(AMOUNT) * (10 ** decimals));
+                paymentURI = `ethereum:${TOKEN_ADDRESS}@${CHAIN_ID}/transfer?address=${CONTRACT_ADDRESS}&uint256=${amountInUnits}`;
+            } else {
+                // For native currency: ethereum:CONTRACT_ADDRESS@CHAIN_ID?value=AMOUNT_IN_WEI
+                // This follows EIP-681 standard for payment URIs
+                const amountWei = BigInt(Math.floor(parseFloat(AMOUNT) * 1e18));
+                paymentURI = `ethereum:${CONTRACT_ADDRESS}@${CHAIN_ID}?value=${amountWei}`;
+            }
+
+            console.log('Generated payment URI:', paymentURI);
+            generateQRCode(paymentURI);
+
+            // Display the URI below QR code for debugging/verification
+            const uriDisplay = document.createElement('div');
+            uriDisplay.id = 'payment-uri-display';
+            uriDisplay.style.cssText = 'font-size: 0.7rem; color: var(--color-gray-400); word-break: break-all; margin-top: 0.5rem; font-family: monospace;';
+            uriDisplay.textContent = paymentURI;
+
+            const container = document.getElementById('qr-code-container');
+            const existingUri = document.getElementById('payment-uri-display');
+            if (existingUri) existingUri.remove();
+            container.appendChild(uriDisplay);
+
+            qrSection.classList.add('show');
+        }
+    }
+
+    // Initialize countdown
+    {% if not (status and status.is_paid) %}
+    countdownInterval = setInterval(updateCountdown, 1000);
+
+    // Auto-check payment status every 15 seconds (without reload)
+    setInterval(checkPaymentStatus, 15000);
+    {% endif %}
+
+    // Connect Wallet and Pay
+    async function connectWallet() {
+        if (timeRemaining <= 0) {
+            showToast('Payment link has expired', 'error');
+            return;
+        }
+
+        if (typeof window.ethereum === 'undefined') {
+            showToast('MetaMask not installed. Please install MetaMask extension.', 'error');
+            window.open('https://metamask.io/download/', '_blank');
+            return;
+        }
+
+        const btn = document.getElementById('wallet-btn');
+        const originalContent = btn.innerHTML;
+
+        try {
+            btn.disabled = true;
+            btn.innerHTML = `
+                <div class="wallet-icon">
+                    <div class="spinner"></div>
+                </div>
+                <div style="flex: 1; text-align: left;">
+                    <div>Connecting...</div>
+                    <div style="font-size: 0.875rem; opacity: 0.9; font-weight: 400;">Please wait</div>
+                </div>
+            `;
+
+            // Request account access
+            const accounts = await window.ethereum.request({
+                method: 'eth_requestAccounts'
+            });
+
+            // Check network
+            const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+            if (parseInt(chainId, 16) !== CHAIN_ID) {
+                showToast(`Please switch to the correct network (Chain ID: ${CHAIN_ID})`, 'error');
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+                return;
+            }
+
+            if (IS_ERC20) {
+                // ERC20 payment flow
+                await payWithERC20(accounts[0], btn);
+            } else {
+                // Native currency payment
+                await payWithNative(accounts[0], btn);
+            }
+
+        } catch (error) {
+            console.error('Payment error:', error);
+            btn.innerHTML = originalContent;
+            btn.disabled = false;
+
+            let errorMessage = 'Payment failed: ';
+            if (error.code === 4001) {
+                errorMessage += 'Transaction rejected by user';
+            } else if (error.code === -32603) {
+                errorMessage += 'Insufficient funds';
+            } else {
+                errorMessage += error.message;
+            }
+
+            showToast(errorMessage, 'error');
+        }
+    }
+
+    async function payWithNative(account, btn) {
+        btn.innerHTML = `
+            <div class="wallet-icon">
+                <div class="spinner"></div>
+            </div>
+            <div style="flex: 1; text-align: left;">
+                <div>Sending transaction...</div>
+                <div style="font-size: 0.875rem; opacity: 0.9; font-weight: 400;">Confirm in MetaMask</div>
+            </div>
+        `;
+
+        // Convert amount to Wei (18 decimals for native currency)
+        const amountFloat = parseFloat(AMOUNT);
+        const amountWei = BigInt(Math.floor(amountFloat * 1e18)).toString(16);
+
+        // Estimate gas for native payment
+        let estimatedGas;
+        try {
+            estimatedGas = await window.ethereum.request({
+                method: 'eth_estimateGas',
+                params: [{
+                    to: CONTRACT_ADDRESS,
+                    from: account,
+                    value: '0x' + amountWei
+                }]
+            });
+            // Add 20% buffer
+            const gasWithBuffer = Math.floor(parseInt(estimatedGas, 16) * 1.2);
+            estimatedGas = '0x' + gasWithBuffer.toString(16);
+            console.log('Estimated gas for native payment:', parseInt(estimatedGas, 16));
+        } catch (e) {
+            console.warn('Gas estimation failed for native, letting MetaMask handle it:', e);
+            estimatedGas = null; // Let MetaMask estimate
+        }
+
+        const txParams = {
+            to: CONTRACT_ADDRESS,
+            from: account,
+            value: '0x' + amountWei
+        };
+
+        // Only add gas if we successfully estimated it
+        if (estimatedGas) {
+            txParams.gas = estimatedGas;
+        }
+
+        const txHash = await window.ethereum.request({
+            method: 'eth_sendTransaction',
+            params: [txParams],
+        });
+
+        btn.innerHTML = `
+            <div class="wallet-icon">✓</div>
+            <div style="flex: 1; text-align: left;">
+                <div>Payment sent!</div>
+                <div style="font-size: 0.875rem; opacity: 0.9; font-weight: 400;">Transaction confirmed</div>
+            </div>
+        `;
+
+        showToast('Payment sent successfully! Checking confirmation...', 'success');
+
+        // Check payment status after a delay
+        setTimeout(() => {
+            checkPaymentStatus();
+        }, 5000);
+    }
+
+    async function payWithERC20(account, btn) {
+        try {
+            console.log('\n═══ ERC20 SIMPLE PAYMENT FLOW V3.0 ═══');
+            console.log('User just sends tokens to contract address');
+            console.log('Backend monitors and distributes automatically\n');
+
+            // Step 1: Get token decimals
+            const decimalsData = '0x313ce567';
+
+            let decimals = 18; // Default to 18 if call fails
+            try {
+                const decimalsResult = await window.ethereum.request({
+                    method: 'eth_call',
+                    params: [{
+                        to: TOKEN_ADDRESS,
+                        data: decimalsData
+                    }, 'latest']
+                });
+                decimals = parseInt(decimalsResult, 16);
+                console.log('✅ Token decimals:', decimals);
+            } catch (e) {
+                console.error('❌ Could not fetch decimals:', e);
+                showToast('Warning: Could not fetch token decimals, using 18', 'warning');
+            }
+
+            // Step 2: Verify correct network
+            const currentChainId = await window.ethereum.request({ method: 'eth_chainId' });
+            const currentChainIdDec = parseInt(currentChainId, 16);
+
+            console.log('=== NETWORK CHECK ===');
+            console.log('Expected Chain ID:', CHAIN_ID);
+            console.log('Current Chain ID:', currentChainIdDec);
+            console.log('Match:', currentChainIdDec === CHAIN_ID ? '✅ YES' : '❌ NO');
+
+            if (currentChainIdDec !== CHAIN_ID) {
+                throw new Error(`Wrong network! Please switch to chain ID ${CHAIN_ID}. Currently on ${currentChainIdDec}`);
+            }
+
+            // Calculate amount needed first using precise arithmetic
+            const amountFloat = parseFloat(AMOUNT);
+            const multiplier = BigInt(10 ** decimals);
+            const amountStr = amountFloat.toFixed(decimals);
+            const [intPart, fracPart = '0'] = amountStr.split('.');
+            const fracPadded = fracPart.padEnd(decimals, '0').slice(0, decimals);
+            const amountNeeded = BigInt(intPart) * multiplier + BigInt(fracPadded);
+
+            console.log('Amount calculation:');
+            console.log('  Input amount:', AMOUNT, CURRENCY);
+            console.log('  Multiplier (10^decimals):', multiplier.toString());
+            console.log('  Amount needed (units):', amountNeeded.toString());
+
+            // Step 1.5: Check token balance
+            console.log('\n=== BALANCE CHECK ===');
+            // balanceOf(address) function signature: 0x70a08231
+            const balanceData = '0x70a08231' + account.slice(2).padStart(64, '0');
+            console.log('Calling balanceOf()...');
+            console.log('  To:', TOKEN_ADDRESS);
+            console.log('  Data:', balanceData);
+
+            let balance;
+            try {
+                const balanceResult = await window.ethereum.request({
+                    method: 'eth_call',
+                    params: [{
+                        to: TOKEN_ADDRESS,
+                        data: balanceData
+                    }, 'latest']
+                });
+
+                console.log('  Raw result:', balanceResult);
+
+                if (!balanceResult || balanceResult === '0x' || balanceResult === '0x0') {
+                    console.error('❌ Empty balance result - token contract may not exist or wrong network');
+                    showToast(`Token contract issue. Please verify:\n1. Correct network (Chain ${CHAIN_ID})\n2. Token exists: ${TOKEN_ADDRESS}`, 'error');
+
+                    // Don't throw, let user try anyway (maybe token contract has issues)
+                    balance = BigInt(0);
+                } else {
+                    balance = BigInt(balanceResult);
+                }
+
+                const balanceFormatted = (Number(balance) / Number(multiplier)).toFixed(Math.min(decimals, 6));
+
+                console.log('  Balance (raw):', balance.toString());
+                console.log('  Balance (formatted):', balanceFormatted, CURRENCY);
+                console.log('  Amount needed (formatted):', AMOUNT, CURRENCY);
+                console.log('  Check:', balance >= amountNeeded ? '✅ SUFFICIENT' : '❌ INSUFFICIENT');
+
+                if (balance === BigInt(0)) {
+                    console.warn('⚠️ Balance appears to be 0!');
+                    showToast(`⚠️ Balance shows 0 ${CURRENCY}\n\nVerify in MetaMask:\n1. Chain ${CHAIN_ID}\n2. Token: ${TOKEN_ADDRESS.slice(0,10)}...\n\nClick to import token in MetaMask, then check again.\n\nWill proceed anyway...`, 'warning');
+
+                    // Don't throw - let user try anyway
+                    // Maybe RPC is cached or token contract has issues
+                    console.log('⚠️ Proceeding despite 0 balance (user may have tokens that RPC doesn\'t see)');
+                } else if (balance < amountNeeded) {
+                    console.warn(`⚠️ Insufficient balance: ${balanceFormatted} < ${AMOUNT}`);
+                    showToast(`⚠️ Insufficient balance!\n\nYou have: ${balanceFormatted} ${CURRENCY}\nNeed: ${AMOUNT} ${CURRENCY}\n\nWill proceed anyway - check your balance in MetaMask!`, 'warning');
+
+                    // Don't throw - let user try
+                    console.log('⚠️ Proceeding despite low balance');
+                } else {
+                    console.log('✅ Balance check PASSED');
+                }
+            } catch (e) {
+                if (e.message.includes('Wrong network')) {
+                    throw e; // This one is critical
+                }
+                console.error('❌ Balance check error:', e);
+                showToast('⚠️ Could not verify balance. Proceeding anyway...', 'warning');
+            }
+
+            console.log('=== END CHECKS ===\n');
+
+            // Step 3: Send tokens to contract (Simple ERC20 transfer)
+            const amountInUnits = amountNeeded.toString();
+
+            console.log('=== PAYMENT DETAILS ===');
+            console.log('Amount:', AMOUNT, CURRENCY);
+            console.log('Amount (units):', amountInUnits);
+            console.log('Token:', TOKEN_ADDRESS);
+            console.log('Send to:', CONTRACT_ADDRESS);
+            console.log('\n🚀 Initiating simple token transfer...\n');
+
+            btn.innerHTML = `
+                <div class="wallet-icon">
+                    <div class="spinner"></div>
+                </div>
+                <div style="flex: 1; text-align: left;">
+                    <div>Sending ${CURRENCY}...</div>
+                    <div style="font-size: 0.875rem; opacity: 0.9; font-weight: 400;">Please confirm in wallet</div>
+                </div>
+            `;
+
+            // Encode transfer(address,uint256) - ERC20 standard function
+            // Function signature: transfer(address,uint256) = 0xa9059cbb
+            const transferData = '0xa9059cbb' +
+                CONTRACT_ADDRESS.slice(2).padStart(64, '0') +  // recipient (padded to 32 bytes)
+                BigInt(amountInUnits).toString(16).padStart(64, '0');  // amount (padded to 32 bytes)
+
+            console.log('Transfer data:', transferData);
+            console.log('  To:', CONTRACT_ADDRESS);
+            console.log('  Amount:', amountInUnits);
+
+            // Send transaction
+            const txHash = await window.ethereum.request({
+                method: 'eth_sendTransaction',
+                params: [{
+                    to: TOKEN_ADDRESS,           // Token contract
+                    from: account,               // Sender
+                    data: transferData,          // transfer(address,uint256) call
+                    value: '0x0'                 // No ETH sent, just token transfer
+                }]
+            });
+
+            console.log('✅ Transfer TX sent:', txHash);
+
+            btn.innerHTML = `
+                <div class="wallet-icon">✓</div>
+                <div style="flex: 1; text-align: left;">
+                    <div>Payment sent!</div>
+                    <div style="font-size: 0.875rem; opacity: 0.9; font-weight: 400;">TX: ${txHash.slice(0, 10)}...</div>
+                </div>
+            `;
+
+            showToast(`✅ Payment sent!\n\nBackend will automatically distribute funds to merchant.\n\nTX: ${txHash.slice(0, 10)}...`, 'success');
+
+            // Wait a bit, then check status
+            setTimeout(() => {
+                showToast('⏳ Waiting for backend to process payment...', 'info');
+                // Check after 10 seconds (gives time for TX to confirm + backend to detect)
+                setTimeout(() => {
+                    checkPaymentStatus();
+                }, 10000);
+            }, 5000);
+
+        } catch (error) {
+            console.error('ERC20 payment error:', error);
+
+            // Enhanced error messages
+            if (error.message.includes('Insufficient token balance')) {
+                throw error;
+            } else if (error.message.includes('insufficient funds')) {
+                throw new Error('Insufficient funds for gas. Please add more ' + CURRENCY + ' to your wallet for transaction fees.');
+            } else if (error.code === 4001) {
+                throw new Error('Transaction rejected by user');
+            } else if (error.message.includes('Token transfer failed')) {
+                throw new Error('Token transfer failed. Please ensure you have approved the contract and have sufficient balance.');
+            }
+
+            throw error;
+        }
+    }
+
+    // Copy Address
+    function copyAddress() {
+        navigator.clipboard.writeText(CONTRACT_ADDRESS).then(() => {
+            showToast('Contract address copied to clipboard!', 'success');
+        }).catch(err => {
+            console.error('Failed to copy:', err);
+            showToast('Failed to copy address', 'error');
+        });
+    }
+
+    // Toast Notification
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('copy-feedback');
+        toast.textContent = message;
+        toast.classList.add('show');
+
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+</script>
+{% endblock %}
