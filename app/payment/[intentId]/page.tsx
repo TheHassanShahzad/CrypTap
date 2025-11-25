@@ -42,6 +42,9 @@ export default function PaymentPage() {
   const [isDistributing, setIsDistributing] = useState(false);
   const [distributionError, setDistributionError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [nfcStatus, setNfcStatus] = useState<'idle' | 'writing' | 'success' | 'error'>('idle');
+  const [nfcError, setNfcError] = useState<string | null>(null);
+  const [isNfcSupported, setIsNfcSupported] = useState(false);
 
   useEffect(() => {
     const loadedIntent = loadIntent(intentId);
@@ -74,6 +77,13 @@ export default function PaymentPage() {
       clearInterval(timeInterval);
     };
   }, [intentId]);
+
+  useEffect(() => {
+    // Check if Web NFC is supported
+    if ('NDEFReader' in window) {
+      setIsNfcSupported(true);
+    }
+  }, []);
 
   const updateTimeRemaining = (intent: PaymentIntent) => {
     const now = Math.floor(Date.now() / 1000);
@@ -164,6 +174,47 @@ export default function PaymentPage() {
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const writeToNFC = async () => {
+    if (!('NDEFReader' in window)) {
+      setNfcError('NFC is not supported on this device/browser');
+      setNfcStatus('error');
+      return;
+    }
+
+    try {
+      setNfcStatus('writing');
+      setNfcError(null);
+
+      // @ts-ignore - NDEFReader is not in TypeScript types yet
+      const ndef = new NDEFReader();
+
+      // Write the URI to the NFC tag
+      await ndef.write({
+        records: [{ recordType: "url", data: qrValue }]
+      });
+
+      setNfcStatus('success');
+      setTimeout(() => setNfcStatus('idle'), 3000);
+    } catch (error: any) {
+      console.error('NFC write failed:', error);
+      let errorMessage = 'Failed to write to NFC tag';
+
+      if (error.name === 'NotAllowedError') {
+        errorMessage = 'NFC permission denied. Please allow NFC access.';
+      } else if (error.name === 'NotSupportedError') {
+        errorMessage = 'NFC is not supported on this device.';
+      } else if (error.name === 'NotReadableError') {
+        errorMessage = 'No NFC tag found. Please try again.';
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+
+      setNfcError(errorMessage);
+      setNfcStatus('error');
+      setTimeout(() => setNfcStatus('idle'), 5000);
+    }
   };
 
   const formatTime = (seconds: number) => {
@@ -528,6 +579,60 @@ export default function PaymentPage() {
             <p className="text-center text-sm text-slate-600 dark:text-slate-400 mt-6">
               QR code updates when you select a wallet below
             </p>
+
+            {/* NFC Button */}
+            {isNfcSupported && (
+              <div className="mt-6">
+                <button
+                  onClick={writeToNFC}
+                  disabled={nfcStatus === 'writing'}
+                  className={`w-full py-4 px-6 rounded-xl font-bold transition-all transform hover:scale-105 shadow-lg flex items-center justify-center gap-3 ${
+                    nfcStatus === 'writing'
+                      ? 'bg-blue-400 text-white cursor-wait'
+                      : nfcStatus === 'success'
+                      ? 'bg-green-500 text-white'
+                      : nfcStatus === 'error'
+                      ? 'bg-red-500 text-white'
+                      : 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white'
+                  }`}
+                >
+                  {nfcStatus === 'writing' && (
+                    <>
+                      <Loader className="w-5 h-5 animate-spin" />
+                      <span>Hold NFC tag near device...</span>
+                    </>
+                  )}
+                  {nfcStatus === 'success' && (
+                    <>
+                      <CheckCircle className="w-5 h-5" />
+                      <span>Written to NFC!</span>
+                    </>
+                  )}
+                  {nfcStatus === 'error' && (
+                    <>
+                      <AlertCircle className="w-5 h-5" />
+                      <span>NFC Failed</span>
+                    </>
+                  )}
+                  {nfcStatus === 'idle' && (
+                    <>
+                      <span className="text-2xl">📱</span>
+                      <span>Write to NFC Tag</span>
+                    </>
+                  )}
+                </button>
+                {nfcError && (
+                  <p className="text-center text-sm text-red-600 dark:text-red-400 mt-3 font-medium">
+                    {nfcError}
+                  </p>
+                )}
+                {nfcStatus === 'idle' && !nfcError && (
+                  <p className="text-center text-xs text-slate-500 dark:text-slate-400 mt-3">
+                    Tap to write payment URI to an NFC tag
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Wallet Selector - IMPROVED */}

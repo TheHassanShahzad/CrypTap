@@ -633,4 +633,3 @@ For issues and questions:
 - Initial release
 - Single network support
 - Native currency only
-# CrypTap
